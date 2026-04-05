@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -16,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 import com.example.shoplistapp.ui.viewmodel.FavoriteViewModel
 
 /**
@@ -29,7 +30,7 @@ fun FavoriteScreen(
     onProductClick: (Int) -> Unit = {},
     viewModel: FavoriteViewModel = hiltViewModel()
 ) {
-    val favorites by viewModel.favorites.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
         topBar = {
@@ -43,7 +44,7 @@ fun FavoriteScreen(
             )
         }
     ) { padding ->
-        if (favorites.isEmpty()) {
+        if (uiState.favorites.isEmpty()) {
             // 空状态
             Box(
                 modifier = Modifier
@@ -62,12 +63,12 @@ fun FavoriteScreen(
                 contentPadding = padding,
                 modifier = Modifier.fillMaxSize()
             ) {
-                items(favorites, key = { it.id }) { product ->
+                items(uiState.favorites, key = { it.id }) { product ->
                     ListItem(
                         modifier = Modifier.clickable { onProductClick(product.id) },
                         leadingContent = {
                             AsyncImage(
-                                model = product.imageUrl,
+                                model = product.image,
                                 contentDescription = product.title,
                                 modifier = Modifier.size(56.dp)
                             )
@@ -81,24 +82,22 @@ fun FavoriteScreen(
                         },
                         supportingContent = {
                             Text(
-                                text = "¥%.2f".format(product.price),
+                                text = "$%.2f".format(product.price),
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                         },
                         trailingContent = {
-                            IconButton(onClick = { viewModel.removeFavorite(product.id) }) {
+                            IconButton(onClick = { viewModel.removeFavorite(product) }) {
                                 Icon(
-                                    // 已收藏状态用实心爱心
-                                    // 简化处理，使用文字标识
-                                    androidx.compose.material.icons.Icons.Default.Favorite,
+                                    Icons.Default.Favorite,
                                     contentDescription = "取消收藏",
                                     tint = MaterialTheme.colorScheme.error
                                 )
                             }
                         }
                     )
-                    HorizontalDivider()
+                    Divider()
                 }
             }
         }

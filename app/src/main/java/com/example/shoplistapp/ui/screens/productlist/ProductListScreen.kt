@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.shoplistapp.ui.components.ProductCard
+import com.example.shoplistapp.ui.viewmodel.ProductListViewModel
 
 /**
  * 商品列表页面
@@ -95,9 +96,10 @@ fun ProductListScreen(
                         contentPadding = PaddingValues(vertical = 4.dp)
                     ) {
                         items(
-                            items = uiState.products,
-                            key = { it.id }
-                        ) { product ->
+                            count = uiState.products.size,
+                            key = { index -> uiState.products[index].id }
+                        ) { index ->
+                            val product = uiState.products[index]
                             ProductCard(
                                 product = product,
                                 onItemClick = { onProductClick(product.id) },
@@ -134,6 +136,7 @@ fun SearchBar(
 /**
  * 分类筛选横向滚动组件
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryFilter(
     categories: List<String>,

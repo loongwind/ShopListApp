@@ -24,7 +24,7 @@ val Surface = Color(0xFFFFFBFF)
 val OnSurface = Color(0xFF201A17)
 
 @Composable
-fun ShopListTheme(
+fun ShopListAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
